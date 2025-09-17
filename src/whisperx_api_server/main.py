@@ -89,3 +89,5 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestIDMiddleware)
 
     return app
+
+app = create_app()

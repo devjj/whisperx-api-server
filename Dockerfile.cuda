@@ -1,6 +1,7 @@
-ARG UBUNTU_VERSION=22.04
-ARG CUDA_VERSION=12.4.1
-ARG BASE_CUDA_RUN_CONTAINER=nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu${UBUNTU_VERSION}
+ARG UBUNTU_VERSION=24.04
+ARG CUDA_VERSION=12.8.1
+ARG CUDDNN_VERSION=cudnn
+ARG BASE_CUDA_RUN_CONTAINER=nvidia/cuda:${CUDA_VERSION}-${CUDDNN_VERSION}-runtime-ubuntu${UBUNTU_VERSION}
 
 FROM ${BASE_CUDA_RUN_CONTAINER} AS base
 
@@ -43,12 +44,4 @@ WORKDIR /workspace
 
 COPY src/whisperx_api_server ./whisperx_api_server
 
-ENV UVICORN_HOST=0.0.0.0
-ENV UVICORN_PORT=8000
-
-COPY ./cuda-docker-entrypoint.sh /workspace/docker-entrypoint.sh
-RUN chmod +x /workspace/docker-entrypoint.sh
-
-ENTRYPOINT [ "/workspace/docker-entrypoint.sh" ]
-
-CMD ["uvicorn", "--factory", "whisperx_api_server.main:create_app"]
+CMD ["uvicorn", "whisperx_api_server.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--loop", "asyncio", "--log-level", "debug"]
